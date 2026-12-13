@@ -12,5 +12,5 @@ name = "fix-perms"
 path = "src/main.rs"
 
 [dependencies]
-walkdir = "2"
+walkdir = "3"
 nix = { version = "0.32.0", features = ["fs", "user"] }
