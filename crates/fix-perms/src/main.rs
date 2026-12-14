@@ -29,14 +29,14 @@
 //! `chmod` child processes), making it significantly faster than the original
 //! execlineb pipeline for large trees.
 
-use std::fs::Metadata;
 use std::io::{self, BufRead};
-use std::os::unix::fs::{MetadataExt, PermissionsExt};
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use nix::sys::stat::Mode;
 use nix::unistd::{chown, Gid, Uid};
-use walkdir::WalkDir;
+use walkdir::os::unix::MetadataExt as _;
+use walkdir::{Metadata, WalkDir};
 
 // ---------------------------------------------------------------------------
 // Error handling
@@ -227,7 +227,7 @@ fn apply_spec(spec: &PermSpec, policy: ChangePolicy) -> Result<()> {
 
     if policy == ChangePolicy::OnRootMismatch {
         // The root is known not to be a symlink, so lstat == stat here.
-        let metadata = std::fs::symlink_metadata(root)?;
+        let metadata = walkdir::symlink_metadata(root)?;
         if let (true, None) = check_entry(&metadata, spec) {
             eprintln!(
                 "fix-perms: info: skipping '{}': root already matches (OnRootMismatch)",
@@ -360,6 +360,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::os::unix::fs::MetadataExt;
     use std::path::PathBuf;
 
     // ── parse helpers ───────────────────────────────────────────────────────
